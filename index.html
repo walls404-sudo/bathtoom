@@ -64,63 +64,71 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 38% 36%, rgba(165, 200, 220, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 26% 26%, rgba(165, 200, 220, 0.08) 0%, transparent 45%),
         linear-gradient(180deg, rgba(12, 20, 28, 0.25) 0%, rgba(8, 12, 16, 0.52) 100%);
       pointer-events: none;
       z-index: 2;
     }
 
-    /* Interactive Medicine Bottle Hotspot on Shelf */
+    /* Positioned directly on a medicine bottle inside the open cabinet (top-left) */
     .bottle-hotspot {
       position: absolute;
-      top: 44.5%;
-      left: 44.2%;
-      width: 5.2%;
-      height: 13.5%;
+      top: 39.5%;
+      left: 34.4%;
+      width: 3.4%;
+      height: 9.5%;
       transform: translate(-50%, -50%);
       cursor: pointer;
       z-index: 6;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 6px;
+      border-radius: 4px;
+      transition: width 0.22s ease, height 0.22s ease;
+    }
+
+    .bottle-hotspot.expanded {
+      width: 11%;
+      height: 8.5%;
     }
 
     .bottle-glow {
       position: absolute;
-      inset: -4px;
-      border-radius: 8px;
-      border: 1.5px solid rgba(226, 194, 138, 0.35);
-      box-shadow: 0 0 12px rgba(175, 210, 230, 0.22);
+      inset: -3px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(235, 198, 128, 0.45);
+      box-shadow: 0 0 10px rgba(175, 210, 230, 0.25);
       animation: subtlePulse 2.4s infinite ease-in-out;
       pointer-events: none;
     }
 
+    .bottle-hotspot.expanded .bottle-glow,
     .bathroom-stage.unlocked .bottle-glow {
       border-color: rgba(255, 214, 138, 0.85);
-      box-shadow: 0 0 18px rgba(255, 198, 110, 0.65);
+      box-shadow: 0 0 16px rgba(255, 198, 110, 0.65);
     }
 
     @keyframes subtlePulse {
       0%, 100% { opacity: 0.45; transform: scale(1); }
-      50% { opacity: 0.95; transform: scale(1.04); }
+      50% { opacity: 0.95; transform: scale(1.05); }
     }
 
-    /* Label / Input Space Right Over the Medicine Bottle */
+    /* Label / Input Space Right Over the Bottle */
     .bottle-label-box {
       position: relative;
       z-index: 8;
       width: 100%;
+      height: 100%;
       min-height: 22px;
-      background: rgba(242, 232, 210, 0.94);
+      background: rgba(242, 232, 210, 0.96);
       color: #1c1611;
       border: 1.5px solid #4a3b2c;
       border-radius: 3px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 1px 2px;
+      padding: 1px 4px;
     }
 
     .bottle-label-box.active {
@@ -129,7 +137,7 @@
     }
 
     .bottle-label-box.error {
-      background: rgba(145, 36, 26, 0.94);
+      background: rgba(145, 36, 26, 0.95);
       color: #fff2ef;
       border-color: #ff8e80;
       animation: labelShake 0.32s ease;
@@ -148,16 +156,16 @@
       background: transparent;
       color: inherit;
       font-family: 'Courier New', Courier, monospace;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: bold;
       text-align: center;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
       padding: 0;
     }
 
     .bottle-input::placeholder {
       color: rgba(45, 35, 24, 0.55);
-      font-size: 9px;
+      font-size: 10px;
     }
 
     @keyframes labelPop {
@@ -248,11 +256,15 @@
 
     @media (max-width: 520px) {
       .bottle-hotspot {
-        width: 7.5%;
-        height: 15%;
+        width: 4.5%;
+        height: 11%;
+      }
+      .bottle-hotspot.expanded {
+        width: 16%;
+        height: 10%;
       }
       .bottle-input {
-        font-size: 9.5px;
+        font-size: 10.5px;
       }
       .narrative-panel {
         padding: 12px 12px 14px;
@@ -274,7 +286,7 @@
       <div class="cold-mist-overlay"></div>
 
       <!-- Medicine bottle hotspot inside the open cabinet -->
-      <div class="bottle-hotspot" id="bottleHotspot" title="Inspect bottle">
+      <div class="bottle-hotspot" id="bottleHotspot" title="Inspect medicine bottle">
         <div class="bottle-glow"></div>
         <div class="bottle-label-box" id="bottleLabelBox">
           <input
@@ -335,7 +347,6 @@
       return audioCtx;
     }
 
-    // Subtle glass clink when tapping the bottle
     function playGlassClink() {
       try {
         const ctx = getAudioCtx();
@@ -358,7 +369,6 @@
       } catch (e) {}
     }
 
-    // Low eerie chime when "TCAs" unlocks the clue
     function playUnlockTone() {
       try {
         const ctx = getAudioCtx();
@@ -380,7 +390,6 @@
       } catch (e) {}
     }
 
-    // Static buzz on wrong entry
     function playErrorBuzz() {
       try {
         const ctx = getAudioCtx();
@@ -404,6 +413,7 @@
     function triggerUnlock() {
       unlocked = true;
       bathroomStage.classList.add("unlocked");
+      bottleHotspot.classList.add("expanded");
       bottleLabelBox.classList.remove("error");
       bottleLabelBox.classList.add("active", "solved");
       bottleInput.value = TARGET_WORD;
@@ -417,6 +427,7 @@
       playGlassClink();
       if (unlocked) return;
 
+      bottleHotspot.classList.add("expanded");
       bottleLabelBox.classList.add("active");
       statusLine.textContent = "WRITE THE WORD ON THE BOTTLE LABEL...";
       setTimeout(() => bottleInput.focus(), 30);
