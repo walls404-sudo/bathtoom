@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 Walls — Abandoned Bathroom</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 25%, #232c33 0%, #101519 72%, #07090b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Courier New', Courier, monospace;
+      color: #d6cfc2;
+      padding: 16px 10px 28px;
+      overflow-x: hidden;
+    }
+
+    .bathroom-stage {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 3px solid #2a333b;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.85),
+        inset 0 0 40px rgba(0, 0, 0, 0.65);
+      background: #0d1114;
+    }
+
+    .scene-image-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+
+    .scene-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.06) saturate(0.85) brightness(0.92);
+      transition: filter 0.6s ease;
+    }
+
+    .bathroom-stage.unlocked .scene-image-wrap img {
+      filter: contrast(1.12) saturate(0.95) brightness(1.02);
+    }
+
+    /* Cold damp atmospheric tint */
+    .cold-mist-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 38% 36%, rgba(165, 200, 220, 0.08) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(12, 20, 28, 0.25) 0%, rgba(8, 12, 16, 0.52) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Interactive Medicine Bottle Hotspot on Shelf */
+    .bottle-hotspot {
+      position: absolute;
+      top: 44.5%;
+      left: 44.2%;
+      width: 5.2%;
+      height: 13.5%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .bottle-glow {
+      position: absolute;
+      inset: -4px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(226, 194, 138, 0.35);
+      box-shadow: 0 0 12px rgba(175, 210, 230, 0.22);
+      animation: subtlePulse 2.4s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .bathroom-stage.unlocked .bottle-glow {
+      border-color: rgba(255, 214, 138, 0.85);
+      box-shadow: 0 0 18px rgba(255, 198, 110, 0.65);
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.04); }
+    }
+
+    /* Label / Input Space Right Over the Medicine Bottle */
+    .bottle-label-box {
+      position: relative;
+      z-index: 8;
+      width: 100%;
+      min-height: 22px;
+      background: rgba(242, 232, 210, 0.94);
+      color: #1c1611;
+      border: 1.5px solid #4a3b2c;
+      border-radius: 3px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 2px;
+    }
+
+    .bottle-label-box.active {
+      display: flex;
+      animation: labelPop 0.2s ease-out;
+    }
+
+    .bottle-label-box.error {
+      background: rgba(145, 36, 26, 0.94);
+      color: #fff2ef;
+      border-color: #ff8e80;
+      animation: labelShake 0.32s ease;
+    }
+
+    .bottle-label-box.solved {
+      background: rgba(246, 227, 182, 0.98);
+      color: #1a1209;
+      border-color: #c8963e;
+    }
+
+    .bottle-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: center;
+      letter-spacing: 0.5px;
+      padding: 0;
+    }
+
+    .bottle-input::placeholder {
+      color: rgba(45, 35, 24, 0.55);
+      font-size: 9px;
+    }
+
+    @keyframes labelPop {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes labelShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Narrative & Clue Panel Below Image */
+    .narrative-panel {
+      padding: 14px 18px 16px;
+      background: linear-gradient(180deg, #12181d 0%, #0b0f13 100%);
+      border-top: 1px solid rgba(180, 200, 215, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .atmosphere-line {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #b7c6d1;
+      letter-spacing: 0.3px;
+    }
+
+    .status-line {
+      font-size: 11px;
+      color: #8899a6;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Revealed Clue Box ("toy doll") */
+    .clue-reveal {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: rgba(28, 22, 15, 0.9);
+      border: 1px solid rgba(226, 180, 102, 0.45);
+      box-shadow: inset 0 0 18px rgba(215, 155, 65, 0.12);
+    }
+
+    .clue-reveal.visible {
+      display: block;
+      animation: fadeClue 0.45s ease;
+    }
+
+    @keyframes fadeClue {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .clue-note {
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #dfd0b6;
+    }
+
+    .clue-token-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: #a99b86;
+    }
+
+    .toy-doll-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(242, 196, 114, 0.16);
+      border: 1px solid rgba(242, 196, 114, 0.65);
+      color: #ffe3ad;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 10px rgba(255, 186, 74, 0.45);
+    }
+
+    @media (max-width: 520px) {
+      .bottle-hotspot {
+        width: 7.5%;
+        height: 15%;
+      }
+      .bottle-input {
+        font-size: 9.5px;
+      }
+      .narrative-panel {
+        padding: 12px 12px 14px;
+      }
+      .atmosphere-line {
+        font-size: 11.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bathroom-stage" id="bathroomStage">
+    <div class="scene-image-wrap">
+      <img
+        src="1000073587.jpg"
+        alt="Abandoned bathroom open medicine cabinet with bottles"
+      />
+      <div class="cold-mist-overlay"></div>
+
+      <!-- Medicine bottle hotspot inside the open cabinet -->
+      <div class="bottle-hotspot" id="bottleHotspot" title="Inspect bottle">
+        <div class="bottle-glow"></div>
+        <div class="bottle-label-box" id="bottleLabelBox">
+          <input
+            type="text"
+            maxlength="4"
+            class="bottle-input"
+            id="bottleInput"
+            placeholder="TCAs"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="narrative-panel">
+      <p class="atmosphere-line">
+        No trace of warmth or steam; a bathroom that should have felt comforting, yet it is cold.
+      </p>
+      <div class="status-line" id="statusLine">
+        INSPECT THE MEDICINE BOTTLE INSIDE THE CABINET
+      </div>
+
+      <div class="clue-reveal" id="clueReveal">
+        <p class="clue-note">
+          She was hiding her illness... as if what was inside the bottles was never meant to heal.
+        </p>
+        <div class="clue-token-row">
+          <span>NEXT CLUE RECOVERED:</span>
+          <span class="toy-doll-badge">toy doll</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_WORD = "TCAs";
+
+    const bathroomStage = document.getElementById("bathroomStage");
+    const bottleHotspot = document.getElementById("bottleHotspot");
+    const bottleLabelBox = document.getElementById("bottleLabelBox");
+    const bottleInput = document.getElementById("bottleInput");
+    const statusLine = document.getElementById("statusLine");
+    const clueReveal = document.getElementById("clueReveal");
+
+    let unlocked = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Subtle glass clink when tapping the bottle
+    function playGlassClink() {
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        [1680, 2490].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.97, now + 0.14);
+
+          gain.gain.setValueAtTime(0.06 / (idx + 1), now);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.15);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        });
+      } catch (e) {}
+    }
+
+    // Low eerie chime when "TCAs" unlocks the clue
+    function playUnlockTone() {
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        [330, 495].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+
+          gain.gain.setValueAtTime(0.07, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.12 + 0.45);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.48);
+        });
+      } catch (e) {}
+    }
+
+    // Static buzz on wrong entry
+    function playErrorBuzz() {
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.linearRampToValueAtTime(82, now + 0.22);
+
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } catch (e) {}
+    }
+
+    function triggerUnlock() {
+      unlocked = true;
+      bathroomStage.classList.add("unlocked");
+      bottleLabelBox.classList.remove("error");
+      bottleLabelBox.classList.add("active", "solved");
+      bottleInput.value = TARGET_WORD;
+      bottleInput.readOnly = true;
+      statusLine.textContent = "SECRET REVEALED — CLUE LOGGED: toy doll";
+      clueReveal.classList.add("visible");
+      playUnlockTone();
+    }
+
+    bottleHotspot.addEventListener("click", () => {
+      playGlassClink();
+      if (unlocked) return;
+
+      bottleLabelBox.classList.add("active");
+      statusLine.textContent = "WRITE THE WORD ON THE BOTTLE LABEL...";
+      setTimeout(() => bottleInput.focus(), 30);
+    });
+
+    bottleLabelBox.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!unlocked) bottleInput.focus();
+    });
+
+    bottleInput.addEventListener("input", () => {
+      if (unlocked) return;
+      const val = bottleInput.value;
+
+      if (val === TARGET_WORD) {
+        triggerUnlock();
+        return;
+      }
+
+      if (val.length >= TARGET_WORD.length) {
+        bottleLabelBox.classList.remove("error");
+        void bottleLabelBox.offsetWidth;
+        bottleLabelBox.classList.add("error");
+        statusLine.textContent = "NO MATCH... CHECK THE EXACT CASING";
+        playErrorBuzz();
+
+        setTimeout(() => {
+          bottleLabelBox.classList.remove("error");
+          bottleInput.value = "";
+          statusLine.textContent = "WRITE THE WORD ON THE BOTTLE LABEL...";
+          bottleInput.focus();
+        }, 380);
+      }
+    });
+  </script>
+</body>
+</html>
